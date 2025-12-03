@@ -17,7 +17,7 @@ struct RenderText
 
 	void renderTitle(const char *text);
 
-	void renderLife(int x);
+	void renderLife(int life, int maxLife);
 
 	void renderAttack(int x);
 

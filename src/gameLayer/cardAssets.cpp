@@ -1,5 +1,6 @@
 #include "cardAssets.h"
-
+#include <renderTextToTexture.h>
+#include <gameRules/units.h>
 
 
 void CardAssets::loadAll()
@@ -39,4 +40,51 @@ void CardAssets::renderCardAndBackBasics(MainShader &mainShader,
 	transform.scale.x *= -1;
 	cardModel.render(mainShader, camera,
 		transform, glm::vec3{1,1,1}, cardBack);
+}
+
+gl2d::Texture UnitTextures::get(const std::string &name)
+{
+	auto found = textures.find(name);
+
+	if (found != textures.end())
+	{
+		return found->second;
+	}
+
+	gl2d::Texture t;
+	
+	std::string path = RESOURCES_PATH "units/" + name + ".png";
+
+	t.loadFromFile(path.c_str());
+
+	textures[name] = t;
+
+	return t;
+}
+
+
+
+void CardAssets::renderUnit(MainShader &mainShader, 
+	Camera &camera, 
+	Transform transform, 
+	UnitTextures &unitTextures, 
+	RenderText &renderText, Unit &unit, glm::vec2 windowMetrics)
+{
+
+	renderCardAndBackBasics(mainShader, camera, transform);
+
+	cardModel.render(mainShader, camera, transform,
+		{1,1,1}, unitTextures.get(unit.texture));
+
+	renderText.start();
+	renderText.renderTitle(unit.name.c_str());
+	renderText.renderLife(unit.life, unit.maxLife);
+	renderText.renderAttack(unit.attack);
+	renderText.renderCost(unit.cost);
+	renderText.end({windowMetrics.x, windowMetrics.y});
+
+	cardModel.render(mainShader, camera, transform, {1,1,1}, renderText.frameBuffer.texture);
+
+
+
 }

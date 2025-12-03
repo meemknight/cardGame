@@ -21,6 +21,8 @@
 #include <schene.h>
 #include <cardAssets.h>
 #include <renderTextToTexture.h>
+#include <gameRules/units.h>
+#include <intersections.h>
 
 
 #define USE_GPU_ENGINE 0
@@ -41,6 +43,8 @@ float cameraSpeed = 1;
 
 CardAssets cardAssets;
 RenderText renderText;
+UnitTextures unitTextures;
+gl2d::Renderer2D renderer2D;
 
 bool initGame()
 {
@@ -59,6 +63,8 @@ bool initGame()
 	cardAssets.loadAll();
 
 	renderText.init();
+
+	renderer2D.create();
 
 	return true;
 }
@@ -80,6 +86,8 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	glDepthFunc(GL_LEQUAL);
 
 	camera.c.aspectRatio = (float)w / h;
+
+	renderer2D.updateWindowMetrics(w, h);
 
 #pragma endregion
 
@@ -177,30 +185,45 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	//
 	//		}
 	
+
+
+	bool intersectCard = 0;
+
 	{
 		Transform cardT;
 		cardT.pos.y = 0.01;
 		cardT.rotation.x = glm::radians(-90.f);
 
-		cardAssets.renderCardAndBackBasics(shader, camera.c, cardT);
 
-		cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, cardAssets.akaciaFighter);
-		
-		renderText.start();
-		renderText.renderTitle("Akacia");
-		renderText.renderLife(3);
-		renderText.renderAttack(2);
-		renderText.renderCost(2);
-		renderText.end({w, h});
+		Unit unit = getUnit(Unit::snowMan);
 
-		cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, renderText.frameBuffer.texture);
+		cardAssets.renderUnit(shader, camera.c, cardT,
+			unitTextures, renderText, unit, {w, h});
 
-
+		if (intersectAABBCard(
+			platform::getRelMousePosition(),
+			cardAssets.cardModel.aabb, cardT.getModelMatrix(),
+			camera.c.getViewProjectionMatrix(), w, h
+			))
+		{
+			intersectCard = true;
+		}
 
 	}
 
+	renderer2D.flush();
+
 	ImGui::PushMakeWindowNotTransparent();
 	ImGui::Begin("Test Imgui");
+
+	if (intersectCard)
+	{
+		ImGui::greenButton("selected", {});
+	}
+	else
+	{
+		ImGui::redButton("not selected", {});
+	}
 
 	ImGui::Text("Camera editor");
 

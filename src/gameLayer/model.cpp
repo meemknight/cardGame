@@ -164,16 +164,7 @@ void Model::render(MainShader &mainShader, Camera &camera, Transform &transform,
 	,gl2d::Texture customTexture)
 {
 
-	glm::mat4 modelMatrix{1};
-
-	glm::mat4 translation = glm::translate(glm::mat4{1.f}, transform.pos);
-	glm::mat4 rotation = glm::rotate(glm::mat4{1.f}, transform.rotation.x, glm::vec3(1, 0, 0));
-	rotation *= glm::rotate(glm::mat4{1.f}, transform.rotation.y, glm::vec3(0, 1, 0));
-	rotation *= glm::rotate(glm::mat4{1.f}, transform.rotation.z, glm::vec3(0, 0, 1));
-	glm::mat4 scale = glm::scale(glm::mat4{1.f}, transform.scale);
-
-	
-	modelMatrix = (translation * rotation * scale);
+	glm::mat4 modelMatrix = transform.getModelMatrix();
 
 	if (meshes.empty())
 	{
@@ -220,4 +211,16 @@ void Model::render(MainShader &mainShader, Camera &camera, Transform &transform,
 
 }
 
+glm::mat4 Transform::getModelMatrix()
+{
+	glm::mat4 modelMatrix{1};
 
+	glm::mat4 translation = glm::translate(glm::mat4{1.f}, pos);
+	glm::mat4 rotation = glm::rotate(glm::mat4{1.f}, this->rotation.x, glm::vec3(1, 0, 0));
+	rotation *= glm::rotate(glm::mat4{1.f}, this->rotation.y, glm::vec3(0, 1, 0));
+	rotation *= glm::rotate(glm::mat4{1.f}, this->rotation.z, glm::vec3(0, 0, 1));
+	glm::mat4 scale = glm::scale(glm::mat4{1.f}, this->scale);
+
+	modelMatrix = (translation * rotation * scale);
+	return modelMatrix;
+}

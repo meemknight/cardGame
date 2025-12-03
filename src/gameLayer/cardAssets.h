@@ -2,6 +2,20 @@
 
 #include <gl2d/gl2d.h>
 #include <model.h>
+#include <unordered_map>
+
+struct RenderText;
+struct Unit;
+
+struct UnitTextures
+{
+
+	std::unordered_map<std::string, gl2d::Texture> textures;
+
+	gl2d::Texture get(const std::string &name);
+
+
+};
 
 struct CardAssets
 {
@@ -19,4 +33,15 @@ struct CardAssets
 
 
 	void loadAll();
+
+	void renderUnit(MainShader &mainShader, Camera &camera, Transform transform,
+		UnitTextures &unitTextures,
+		RenderText &renderText,
+		Unit &unit, glm::vec2 windowMetrics
+		);
+
+
+
+
 };
+

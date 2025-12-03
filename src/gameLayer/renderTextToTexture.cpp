@@ -34,9 +34,9 @@ void RenderText::renderTitle(const char *text)
 	renderTextInBox(text, {0,0,1200,230});
 }
 
-void RenderText::renderLife(int x)
+void RenderText::renderLife(int life, int maxLife)
 {
-	std::string s = std::to_string(x);
+	std::string s = std::to_string(life);
 
 	renderTextInBox(s.c_str(), {250,1560,230,230});
 
