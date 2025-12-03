@@ -33,6 +33,28 @@ struct GameBoard
 	UnitWithTransform playerSide[MAX_UNITS_CARDS] = {};
 	UnitWithTransform enemySide[MAX_UNITS_CARDS] = {};
 
+	int getPlayerUnitsCount()
+	{
+		int counter = 0;
+		for (auto &c : playerSide)
+		{
+			if (c.isEmpty()) { break; }
+			counter++;
+		}
+		return counter;
+	}
+
+	int getEnemyUnitsCount()
+	{
+		int counter = 0;
+		for (auto &c : enemySide)
+		{
+			if (c.isEmpty()) { break; }
+			counter++;
+		}
+		return counter;
+	}
+
 	void update(float deltaTime);
 
 	void render(MainShader &shader,

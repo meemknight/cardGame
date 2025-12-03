@@ -9,7 +9,7 @@ struct Camera {
 	float pitch = 0.0f;
 	glm::vec3 pos = {0, 0.f, 3.f};
 	float aspectRatio = 1;
-	float fovRadians = glm::radians(85.f);
+	float fovRadians = glm::radians(88.f);
 
 	glm::vec3 getCameraFront();
 

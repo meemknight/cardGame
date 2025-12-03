@@ -7,15 +7,67 @@
 
 void GameBoard::update(float deltaTime)
 {
+	
+	const float START_SIZE = 0.1;
+	const float MAX_SIZE = 0.85;
+	const float ADVANCE_SIZE = 0.085;
 
-	for (auto &c : playerSide)
 	{
-		c.update(deltaTime);
+		auto transform = getPlayerSideTransform(0);
+
+		int counter = getPlayerUnitsCount();
+
+		float maxSize = START_SIZE;
+
+		maxSize += counter * ADVANCE_SIZE;
+		maxSize = std::min(maxSize, MAX_SIZE);
+
+		if (counter > 1)
+		{
+			transform.pos.x -= (maxSize / 2);
+		}
+
+		for (auto &c : playerSide)
+		{
+			c.target = transform;
+			c.update(deltaTime);
+
+			if (counter > 1)
+			{
+				transform.pos.x += (maxSize / (counter - 1));
+				transform.pos.y += 0.001;
+			}
+		}
 	}
 
-	for (auto &c : enemySide)
 	{
-		c.update(deltaTime);
+		
+		auto transform = getEnemySideTransform(0);
+
+		int counter = getEnemyUnitsCount();
+
+		float maxSize = START_SIZE;
+
+		maxSize += counter * ADVANCE_SIZE;
+		maxSize = std::min(maxSize, MAX_SIZE);
+
+		if (counter > 1)
+		{
+			transform.pos.x -= (maxSize / 2);
+		}
+
+		for (auto &c : enemySide)
+		{
+			c.target = transform;
+			c.update(deltaTime);
+
+			if (counter > 1)
+			{
+				transform.pos.x += (maxSize / (counter - 1));
+				transform.pos.y += 0.001;
+			}
+		}
+
 	}
 
 }
@@ -51,7 +103,7 @@ bool GameBoard::addUnitToPlayer(Unit unit)
 
 	playerSide[playerCardsCount].unit = unit;
 	playerSide[playerCardsCount].transform = getPlayerSideStartTransform(playerCardsCount);
-	playerSide[playerCardsCount].target = getPlayerSideTransform(playerCardsCount);
+	//playerSide[playerCardsCount].target = getPlayerSideTransform(playerCardsCount);
 
 	playerCardsCount++;
 	return true;
@@ -66,7 +118,7 @@ bool GameBoard::addUnitToEnemy(Unit unit)
 
 	enemySide[enemyCardsCount].unit = unit;
 	enemySide[enemyCardsCount].transform = getEnemySideStartTransform(enemyCardsCount);
-	enemySide[enemyCardsCount].target = getEnemySideTransform(enemyCardsCount);
+	//enemySide[enemyCardsCount].target = getEnemySideTransform(enemyCardsCount);
 
 	enemyCardsCount++;
 	return true;
@@ -78,7 +130,9 @@ Transform GameBoard::getPlayerSideTransform(int slotIndex)
 	t.pos.y = 0.01;
 	t.rotation.x = glm::radians(-90.f);
 
-	t.pos.x = -0.4 + 0.14 * slotIndex;
+	//t.pos.x = -0.4 + 0.14 * slotIndex;
+	t.pos.x = 0;
+
 	t.pos.z = 0.45;
 
 	return t;
@@ -95,7 +149,9 @@ Transform GameBoard::getEnemySideTransform(int slotIndex)
 	t.pos.y = 0.01;
 	t.rotation.x = glm::radians(-90.f);
 
-	t.pos.x = -0.4 + 0.14 * slotIndex;
+	//t.pos.x = -0.4 + 0.14 * slotIndex;
+	t.pos.x = 0;
+
 	t.pos.z = 0.2;
 
 	return t;

@@ -194,6 +194,11 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		gameHand.addUnit(getUnit(Unit::fireSlime));
 	}
 
+	if (input.buttons[platform::Button::NR5].pressed)
+	{
+		gameBoard.addUnitToPlayer(getUnit(Unit::fireSlime));
+	}
+
 	camera.setSchene(currentGameSchene);
 
 #pragma region environment
