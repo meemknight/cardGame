@@ -14,7 +14,12 @@ void CardAssets::loadAll()
 	health.loadFromFile(RESOURCES_PATH "basicCard/health.png");
 	cost.loadFromFile(RESOURCES_PATH "basicCard/cost.png");
 
-	akaciaFighter.loadFromFile(RESOURCES_PATH "units/akaciaFighter.png");
+	fireTexture.loadFromFile(RESOURCES_PATH "basicCard/fire.png");;
+	waterTexture.loadFromFile(RESOURCES_PATH "basicCard/water.png");;
+	earthTexture.loadFromFile(RESOURCES_PATH "basicCard/leaf.png");;
+	iceTexture.loadFromFile(RESOURCES_PATH "basicCard/ice.png");;
+
+
 
 }
 
@@ -40,6 +45,32 @@ void CardAssets::renderCardAndBackBasics(MainShader &mainShader,
 	transform.scale.x *= -1;
 	cardModel.render(mainShader, camera,
 		transform, glm::vec3{1,1,1}, cardBack);
+}
+
+void CardAssets::renderElement(MainShader &mainShader, Camera &camera, Transform transform, int element)
+{
+	
+	if (element == elementFire)
+	{
+		cardModel.render(mainShader, camera, transform,
+			{1,1,1}, fireTexture);
+	}
+	else if (element == elementWater)
+	{
+		cardModel.render(mainShader, camera, transform,
+			{1,1,1}, waterTexture);
+	}
+	else if (element == elementEarth)
+	{
+		cardModel.render(mainShader, camera, transform,
+			{1,1,1}, earthTexture);
+	}
+	else if (element == elementIce)
+	{
+		cardModel.render(mainShader, camera, transform,
+			{1,1,1}, iceTexture);
+	}
+
 }
 
 gl2d::Texture UnitTextures::get(const std::string &name)
@@ -77,6 +108,8 @@ void CardAssets::renderUnit(MainShader &mainShader,
 
 	cardModel.render(mainShader, camera, transform,
 		{1,1,1}, unitTextures.get(unit.texture));
+	
+	renderElement(mainShader, camera, transform, unit.element);
 
 	renderText.start();
 	renderText.renderTitle(unit.name.c_str());

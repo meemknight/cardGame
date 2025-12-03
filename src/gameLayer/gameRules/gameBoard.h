@@ -49,12 +49,22 @@ struct GameBoard
 	Transform getEnemySideStartTransform(int slotIndex);
 };
 
+
 struct GameHand
 {
+	
+	std::vector<UnitWithTransform> heldCards;
 
-	//UnitWithTransform playerSide[MAX_UNITS_CARDS] = {};
 
+	void update(float deltatime, Camera camera, bool looksAtCards);
 
+	void addUnit(Unit unit);
+
+	void render(MainShader &shader,
+		Camera &camera, UnitTextures &unitTextures,
+		CardAssets &cardAssets,
+		RenderText &renderText, glm::vec2 screenMetrics);
+	
 
 
 };

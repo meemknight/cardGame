@@ -1,5 +1,7 @@
 #include "gameBoard.h"
 #include <cardAssets.h>
+#include <iostream>
+#include <schene.h>
 
 void GameBoard::update(float deltaTime)
 {
@@ -107,5 +109,64 @@ void UnitWithTransform::update(float deltaTime)
 	if (isEmpty()) { return; }
 
 	transform = moveTransformTowards(transform, target, deltaTime * 5);
+
+}
+
+void GameHand::update(float deltatime, Camera camera, bool looksAtCards)
+{
+
+	auto cameraPos = schene::lookingAtCards();
+
+	glm::vec3 startPos = cameraPos.pos;
+
+	glm::vec3 vectorForward = cameraPos.getCameraFront();
+	glm::vec3 vectorRight = glm::normalize(glm::cross(vectorForward, glm::vec3(0, 1, 0)));
+	glm::vec3 vectorUp = glm::normalize(glm::cross(vectorRight, vectorForward));
+
+	startPos += vectorForward * 0.16f;
+	startPos -= vectorUp * 0.16f;
+
+	if (looksAtCards)
+		{ startPos += vectorUp * 0.04f; } else { startPos -= vectorUp * 0.04f; }
+
+
+
+	Transform cardTransform;
+	cardTransform.pos = startPos;
+	cardTransform.rotation.x = glm::radians(-76.f);
+
+	for (auto &c : heldCards)
+	{
+		c.target = cardTransform;
+
+		c.update(deltatime);
+	}
+
+	//std::cout << startPos.x << " " << startPos.y << " " << startPos.z << "\n";
+
+
+}
+
+void GameHand::addUnit(Unit unit)
+{
+	UnitWithTransform newUnit;
+
+	newUnit.unit = unit;
+	newUnit.transform.pos.z = -1;
+	newUnit.transform.pos.x = 1;
+
+	heldCards.push_back(newUnit);
+}
+
+void GameHand::render(MainShader &shader, Camera &camera,
+	UnitTextures &unitTextures, CardAssets &cardAssets,
+	RenderText &renderText, glm::vec2 screenMetrics)
+{
+
+	for (auto &c : heldCards)
+	{
+		cardAssets.renderUnit(shader, camera, c.transform,
+			unitTextures, renderText, c.unit, screenMetrics);
+	}
 
 }

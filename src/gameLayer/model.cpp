@@ -231,13 +231,16 @@ Transform moveTransformTowards(Transform from, Transform to, float speed)
 
 	float moveSpeed = 1;
 
-	if (glm::distance(from.pos, to.pos) > speed * moveSpeed * 20)
-	{
-		newTransform.pos += (to.pos - from.pos) * speed * moveSpeed * 2.f;
-	}
 	if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.02)
 	{
-		newTransform.pos = to.pos;
+		if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.002)
+		{
+			newTransform.pos = to.pos;
+		}
+		else
+		{
+			newTransform.pos += glm::normalize(to.pos - from.pos) * speed * moveSpeed * 0.002f;
+		}
 	}
 	else
 	{
@@ -258,7 +261,14 @@ Transform moveTransformTowards(Transform from, Transform to, float speed)
 	float rotateSpeed = 1;
 	if (glm::distance(from.rotation, to.rotation) <= speed * rotateSpeed * 0.02)
 	{
-		newTransform.rotation = to.rotation;
+		if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.002)
+		{
+			newTransform.rotation = to.rotation;
+		}
+		else
+		{
+			newTransform.pos += glm::normalize(to.rotation - from.rotation) * speed * rotateSpeed * 0.002f;
+		}
 	}
 	else
 	{

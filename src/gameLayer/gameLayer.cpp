@@ -25,6 +25,7 @@
 #include <intersections.h>
 #include <gameRules/gameBoard.h>
 #include <skyBoxRenderer.h>
+#include <glui/glui.h>
 
 
 #define USE_GPU_ENGINE 0
@@ -50,6 +51,7 @@ gl2d::Renderer2D renderer2D;
 GameBoard gameBoard;
 SkyBoxLoaderAndDrawer skyBoxDrawer;
 SkyBox mainSkyBox;
+GameHand gameHand;
 
 bool initGame()
 {
@@ -81,10 +83,13 @@ bool initGame()
 	gameBoard.addUnitToEnemy(getUnit(Unit::snowMan));
 	gameBoard.addUnitToEnemy(getUnit(Unit::smallPine));
 
+	gameHand.addUnit(getUnit(Unit::fireSlime));
+	gameHand.addUnit(getUnit(Unit::fireSlime));
+
 	return true;
 }
 
-
+int currentGameSchene = schene::scheneLookingAtCards;
 
 bool gameLogic(float deltaTime, platform::Input &input)
 {
@@ -115,7 +120,6 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		view[3][2] = 0;
 
 		skyBoxDrawer.drawSkyBox(proj * view, mainSkyBox);
-
 	}
 
 
@@ -170,23 +174,23 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	{
 		camera.update(deltaTime);
 
-		if (input.buttons[platform::Button::NR1].held)
-		{
-			camera.setSchene(schene::scheneDefaultTablePos);
-		}
-
-		if (input.buttons[platform::Button::NR2].held)
-		{
-			camera.setSchene(schene::scheneLookingDownAtBoard);
-		}
-
-		if (input.buttons[platform::Button::NR3].held)
-		{
-			camera.setSchene(schene::scheneLookingAtCards);
-		}
+		//if (input.buttons[platform::Button::NR1].held)
+		//{
+		//	camera.setSchene(schene::scheneDefaultTablePos);
+		//}
+		//
+		//if (input.buttons[platform::Button::NR2].held)
+		//{
+		//	camera.setSchene(schene::scheneLookingDownAtBoard);
+		//}
+		//
+		//if (input.buttons[platform::Button::NR3].held)
+		//{
+		//	camera.setSchene(schene::scheneLookingAtCards);
+		//}
 	};
 
-
+	camera.setSchene(currentGameSchene);
 
 #pragma region environment
 	{
@@ -245,6 +249,59 @@ bool gameLogic(float deltaTime, platform::Input &input)
 
 	gameBoard.render(shader, camera.c, unitTextures, cardAssets, renderText,
 		{w, h});
+
+
+	gameHand.update(deltaTime, camera.c, camera.currentSchene == schene::scheneLookingAtCards);
+
+	gameHand.render(shader, camera.c, unitTextures, cardAssets, renderText, {w, h});
+
+
+
+
+
+#pragma region ui
+
+	glm::vec2 mousePosition = platform::getRelMousePosition();
+	//renderer2D.renderRectangle({mousePosition, 5, 5}, {1,0,1,1});
+
+	{
+		glui::Frame screen({0, 0, w, h});
+
+
+		if (currentGameSchene == schene::scheneLookingAtCards)
+		{
+
+			auto lookAtBoardBox = glui::Box().xDimensionPercentage(1.f).yTop().yDimensionPercentage(0.28)();
+			//renderer2D.renderRectangle(lookAtBoardBox, {1,0,0,0.2});
+
+			if (glui::aabb(lookAtBoardBox, mousePosition))
+			{
+				currentGameSchene = schene::scheneLookingDownAtBoard;
+			}
+
+		}
+		else if (currentGameSchene == schene::scheneLookingDownAtBoard)
+		{
+
+			auto lookAtCards = glui::Box().xDimensionPercentage(1.f).yBottom().yDimensionPercentage(0.17)();
+			//renderer2D.renderRectangle(lookAtCards, {1,0,0,0.2});
+
+			if (glui::aabb(lookAtCards, mousePosition))
+			{
+				currentGameSchene = schene::scheneLookingAtCards;
+			}
+
+		}
+
+	}
+
+#pragma endregion
+
+
+
+
+
+
 
 	renderer2D.flush();
 

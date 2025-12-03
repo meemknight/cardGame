@@ -28,10 +28,14 @@ struct CardAssets
 	gl2d::Texture health;
 	gl2d::Texture cost;
 
-	gl2d::Texture akaciaFighter;
+	gl2d::Texture fireTexture;
+	gl2d::Texture waterTexture;
+	gl2d::Texture earthTexture;
+	gl2d::Texture iceTexture;
 
 	void renderCardAndBackBasics(MainShader &mainShader, Camera &camera, Transform transform);
 
+	void renderElement(MainShader &mainShader, Camera &camera, Transform transform, int element);
 
 	void loadAll();
 
