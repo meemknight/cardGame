@@ -84,7 +84,6 @@ bool initGame()
 	gameBoard.addUnitToEnemy(getUnit(Unit::smallPine));
 
 	gameHand.addUnit(getUnit(Unit::fireSlime));
-	gameHand.addUnit(getUnit(Unit::fireSlime));
 
 	return true;
 }
@@ -190,6 +189,11 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		//}
 	};
 
+	if (input.buttons[platform::Button::NR4].pressed)
+	{
+		gameHand.addUnit(getUnit(Unit::fireSlime));
+	}
+
 	camera.setSchene(currentGameSchene);
 
 #pragma region environment
@@ -251,7 +255,8 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		{w, h});
 
 
-	gameHand.update(deltaTime, camera.c, camera.currentSchene == schene::scheneLookingAtCards);
+	gameHand.update(deltaTime, camera.c, camera.currentSchene == schene::scheneLookingAtCards, 
+		cardAssets.cardModel.aabb, {w, h}, renderer2D);
 
 	gameHand.render(shader, camera.c, unitTextures, cardAssets, renderText, {w, h});
 
@@ -271,7 +276,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		if (currentGameSchene == schene::scheneLookingAtCards)
 		{
 
-			auto lookAtBoardBox = glui::Box().xDimensionPercentage(1.f).yTop().yDimensionPercentage(0.28)();
+			auto lookAtBoardBox = glui::Box().xDimensionPercentage(1.f).yTop().yDimensionPercentage(0.40)();
 			//renderer2D.renderRectangle(lookAtBoardBox, {1,0,0,0.2});
 
 			if (glui::aabb(lookAtBoardBox, mousePosition))
@@ -283,7 +288,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		else if (currentGameSchene == schene::scheneLookingDownAtBoard)
 		{
 
-			auto lookAtCards = glui::Box().xDimensionPercentage(1.f).yBottom().yDimensionPercentage(0.17)();
+			auto lookAtCards = glui::Box().xDimensionPercentage(1.f).yBottom().yDimensionPercentage(0.16)();
 			//renderer2D.renderRectangle(lookAtCards, {1,0,0,0.2});
 
 			if (glui::aabb(lookAtCards, mousePosition))

@@ -247,6 +247,7 @@ Transform moveTransformTowards(Transform from, Transform to, float speed)
 		newTransform.pos += (to.pos - from.pos) * speed * moveSpeed;
 	}
 
+
 	float zoomSpeed = 1;
 	if (glm::distance(from.scale, to.scale) <= speed * zoomSpeed * 0.02)
 	{
@@ -261,18 +262,28 @@ Transform moveTransformTowards(Transform from, Transform to, float speed)
 	float rotateSpeed = 1;
 	if (glm::distance(from.rotation, to.rotation) <= speed * rotateSpeed * 0.02)
 	{
-		if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.002)
+		if (glm::distance(from.rotation, to.rotation) <= speed * moveSpeed * 0.002)
 		{
 			newTransform.rotation = to.rotation;
 		}
 		else
 		{
-			newTransform.pos += glm::normalize(to.rotation - from.rotation) * speed * rotateSpeed * 0.002f;
+			newTransform.rotation += glm::normalize(to.rotation - from.rotation) * speed * rotateSpeed * 0.002f;
 		}
 	}
 	else
 	{
 		newTransform.rotation += (to.rotation - from.rotation) * speed * rotateSpeed;
+	}
+
+
+	if (glm::isinf(newTransform.pos.x) || glm::isinf(newTransform.pos.y) || glm::isinf(newTransform.pos.z) ||
+		glm::isnan(newTransform.pos.x) || glm::isnan(newTransform.pos.y) || glm::isnan(newTransform.pos.z) ||
+		glm::isinf(newTransform.rotation.x) || glm::isinf(newTransform.rotation.y) || glm::isinf(newTransform.rotation.z) ||
+		glm::isnan(newTransform.rotation.x) || glm::isnan(newTransform.rotation.y) || glm::isnan(newTransform.rotation.z)
+		)
+	{
+		newTransform.pos = to.pos;
 	}
 
 	return newTransform;

@@ -16,4 +16,4 @@ bool pointIntersectRect(glm::vec2 point, glm::vec2 p0, glm::vec2 p1, glm::vec2 p
 
 
 bool intersectAABBCard(glm::vec2 mousePos, AABB aabb, glm::mat4 modelMatrix,
-	glm::mat4 viewProjMatrix, float w, float h);
+	glm::mat4 viewProjMatrix, float w, float h, gl2d::Renderer2D *renderer = 0);

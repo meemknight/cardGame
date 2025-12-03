@@ -29,7 +29,7 @@ namespace schene
 		
 		c.pos = {0,0.35, 0.35};
 		c.yaw = -90;
-		c.pitch = -85.7;
+		c.pitch = -75.7;
 
 		return c;
 	}

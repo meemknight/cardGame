@@ -53,7 +53,7 @@ bool pointIntersectRect(glm::vec2 point, glm::vec2 p0, glm::vec2 p1, glm::vec2 p
 }
 
 bool intersectAABBCard(glm::vec2 mousePos, AABB aabb, glm::mat4 modelMatrix, glm::mat4 viewProjMatrix
-	, float w, float h)
+	, float w, float h, gl2d::Renderer2D *renderer)
 {
 
 	glm::vec4 vertexes[4] = {};
@@ -83,8 +83,10 @@ bool intersectAABBCard(glm::vec2 mousePos, AABB aabb, glm::mat4 modelMatrix, glm
 		vertexes[i].y *= h;
 		vertexes[i].y = h - vertexes[i].y;
 
-
-		//renderer2D.renderRectangle({glm::vec2(vertexes[i]), 10, 10}, Colors_Red);
+		if (renderer)
+		{
+			renderer->renderRectangle({glm::vec2(vertexes[i]), 10, 10}, Colors_Red);
+		}
 
 	}
 

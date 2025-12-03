@@ -55,8 +55,10 @@ struct GameHand
 	
 	std::vector<UnitWithTransform> heldCards;
 
+	int selectedCard = -1;
 
-	void update(float deltatime, Camera camera, bool looksAtCards);
+	void update(float deltatime, Camera camera, bool looksAtCards, AABB cardAABB,
+		glm::vec2 screenMetrics, gl2d::Renderer2D &renderer);
 
 	void addUnit(Unit unit);
 

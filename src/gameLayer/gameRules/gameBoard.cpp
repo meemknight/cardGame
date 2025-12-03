@@ -2,6 +2,8 @@
 #include <cardAssets.h>
 #include <iostream>
 #include <schene.h>
+#include <intersections.h>
+#include <gameLayer.h>
 
 void GameBoard::update(float deltaTime)
 {
@@ -112,7 +114,8 @@ void UnitWithTransform::update(float deltaTime)
 
 }
 
-void GameHand::update(float deltatime, Camera camera, bool looksAtCards)
+void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB cardAABB,
+	glm::vec2 screenMetrics, gl2d::Renderer2D &renderer)
 {
 
 	auto cameraPos = schene::lookingAtCards();
@@ -129,17 +132,54 @@ void GameHand::update(float deltatime, Camera camera, bool looksAtCards)
 	if (looksAtCards)
 		{ startPos += vectorUp * 0.04f; } else { startPos -= vectorUp * 0.04f; }
 
-
-
 	Transform cardTransform;
 	cardTransform.pos = startPos;
 	cardTransform.rotation.x = glm::radians(-76.f);
 
+	float maxSize = 0.0;
+
+	maxSize += heldCards.size() * 0.07;
+	maxSize = std::min(maxSize, 0.4f);
+
+	if (heldCards.size() > 1)
+	{
+		cardTransform.pos -= vectorRight * (maxSize / 2);
+	}
+
+	selectedCard = -1;
+
+	int index = 0;
 	for (auto &c : heldCards)
 	{
 		c.target = cardTransform;
 
+		if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
+			cardTransform.getModelMatrix(), camera.getViewProjectionMatrix(),
+			screenMetrics.x, screenMetrics.y))
+		{
+			selectedCard = index;
+		}
+
+		if (heldCards.size() > 1)
+			{ cardTransform.pos += vectorRight * (maxSize / (heldCards.size() - 1)); }
+		cardTransform.pos -= vectorForward * 0.001f;
+
 		c.update(deltatime);
+		index++;
+	}
+
+	if (selectedCard >= heldCards.size() || !looksAtCards)
+	{
+		selectedCard = -1;
+	}
+
+	if (selectedCard != -1)
+	{
+		heldCards[selectedCard].target.pos -= vectorForward * 0.02f;
+		heldCards[selectedCard].target.pos += vectorUp * 0.08f;
+
+		heldCards[selectedCard].update(deltatime);
+
 	}
 
 	//std::cout << startPos.x << " " << startPos.y << " " << startPos.z << "\n";
@@ -154,6 +194,7 @@ void GameHand::addUnit(Unit unit)
 	newUnit.unit = unit;
 	newUnit.transform.pos.z = -1;
 	newUnit.transform.pos.x = 1;
+	newUnit.transform.pos.y = 1;
 
 	heldCards.push_back(newUnit);
 }
