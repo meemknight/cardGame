@@ -18,7 +18,11 @@ void main()
 		final.rgb = u_color; 
 	}else
 	{
-		final.rgb = texture(u_modelTexture, uv).rgb * u_color; 
+		vec4 textureC = texture(u_modelTexture, uv).rgba;
+
+		if(textureC.a < 0.1)discard;
+
+		final.rgb = textureC.rgb * u_color; 
 	}
 
 

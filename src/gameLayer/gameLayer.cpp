@@ -19,6 +19,7 @@
 #include <model.h>
 #include <gyzmos.h>
 #include <schene.h>
+#include <cardAssets.h>
 
 #define USE_GPU_ENGINE 0
 extern "C"
@@ -36,6 +37,8 @@ Gyzmos gyzmos;
 Model table;
 float cameraSpeed = 3;
 
+CardAssets cardAssets;
+
 bool initGame()
 {
 
@@ -45,9 +48,12 @@ bool initGame()
 
 	table.loadFromFile("table/table.obj");
 
+
 	gyzmos.init();
 
 	camera.setSchene(schene::scheneDefaultTablePos);
+
+	cardAssets.loadAll();
 
 	return true;
 }
@@ -65,6 +71,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LEQUAL);
 	glClearColor(0.2, 0.2, 0.25, 1);
 
 	camera.c.aspectRatio = (float)w / h;
@@ -156,7 +163,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	}
 #pragma endregion
 
-	gyzmos.renderPoint(shader, camera.c, {0,0,0}, {1,0,0});
+	//gyzmos.renderPoint(shader, camera.c, {0,0,0}, {1,0,0});
 
 	//for (int x = -5; x < 5; x++)
 	//	for (int y = -5; y < 5; y++)
@@ -166,7 +173,16 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	//			gyzmos.renderPoint(shader, camera, {x,y,z});
 	//
 	//		}
+	
+	
+	Transform cardT;
+	cardT.pos.y = 0.01;
+	cardT.rotation.x = glm::radians(-90.f);
 
+	cardAssets.renderCardAndBackBasics(shader, camera.c, cardT);
+
+	cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, cardAssets.akaciaFighter);
+		
 
 	ImGui::PushMakeWindowNotTransparent();
 	ImGui::Begin("Test Imgui");

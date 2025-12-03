@@ -41,7 +41,8 @@ struct Model
 	void loadFromFile(const char *file);
 
 	void render(MainShader &mainShader,
-		Camera &camera, Transform &transform, glm::vec3 color = {1,1,1});
+		Camera &camera, Transform &transform, glm::vec3 color = {1,1,1},
+		gl2d::Texture customTexture = {});
 
 	AABB aabb = {};
 

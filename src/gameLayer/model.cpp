@@ -160,7 +160,8 @@ void Model::loadFromFile(const char *file)
 
 
 
-void Model::render(MainShader &mainShader, Camera &camera, Transform &transform, glm::vec3 color)
+void Model::render(MainShader &mainShader, Camera &camera, Transform &transform, glm::vec3 color
+	,gl2d::Texture customTexture)
 {
 
 	glm::mat4 modelMatrix{1};
@@ -194,10 +195,17 @@ void Model::render(MainShader &mainShader, Camera &camera, Transform &transform,
 	{
 		glBindVertexArray(m.mesh.vaoID);
 
-		if (m.albedo.id)
+
+		auto texture = customTexture;
+		if (texture.id == 0)
+		{
+			texture = m.albedo;
+		}
+
+		if (texture.id)
 		{
 			glActiveTexture(GL_TEXTURE0);
-			glBindTexture(GL_TEXTURE_2D, m.albedo.id);
+			glBindTexture(GL_TEXTURE_2D, texture.id);
 			glUniform1i(mainShader.u_modelTexture, 0);
 			glUniform1i(mainShader.u_hasTexture, 1);
 		}
