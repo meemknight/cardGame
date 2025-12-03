@@ -224,3 +224,46 @@ glm::mat4 Transform::getModelMatrix()
 	modelMatrix = (translation * rotation * scale);
 	return modelMatrix;
 }
+
+Transform moveTransformTowards(Transform from, Transform to, float speed)
+{
+	Transform newTransform = from;
+
+	float moveSpeed = 1;
+
+	if (glm::distance(from.pos, to.pos) > speed * moveSpeed * 20)
+	{
+		newTransform.pos += (to.pos - from.pos) * speed * moveSpeed * 2.f;
+	}
+	if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.02)
+	{
+		newTransform.pos = to.pos;
+	}
+	else
+	{
+		newTransform.pos += (to.pos - from.pos) * speed * moveSpeed;
+	}
+
+	float zoomSpeed = 1;
+	if (glm::distance(from.scale, to.scale) <= speed * zoomSpeed * 0.02)
+	{
+		newTransform.scale = to.scale;
+	}
+	else
+	{
+		newTransform.scale += (to.scale - from.scale) * speed * zoomSpeed;
+	}
+
+
+	float rotateSpeed = 1;
+	if (glm::distance(from.rotation, to.rotation) <= speed * rotateSpeed * 0.02)
+	{
+		newTransform.rotation = to.rotation;
+	}
+	else
+	{
+		newTransform.rotation += (to.rotation - from.rotation) * speed * rotateSpeed;
+	}
+
+	return newTransform;
+}

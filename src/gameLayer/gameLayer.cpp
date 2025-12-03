@@ -23,6 +23,7 @@
 #include <renderTextToTexture.h>
 #include <gameRules/units.h>
 #include <intersections.h>
+#include <gameRules/gameBoard.h>
 
 
 #define USE_GPU_ENGINE 0
@@ -45,6 +46,7 @@ CardAssets cardAssets;
 RenderText renderText;
 UnitTextures unitTextures;
 gl2d::Renderer2D renderer2D;
+GameBoard gameBoard;
 
 bool initGame()
 {
@@ -65,6 +67,13 @@ bool initGame()
 	renderText.init();
 
 	renderer2D.create();
+
+	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
+	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
+	gameBoard.addUnitToPlayer(getUnit(Unit::smallPine));
+
+	gameBoard.addUnitToEnemy(getUnit(Unit::snowMan));
+	gameBoard.addUnitToEnemy(getUnit(Unit::smallPine));
 
 	return true;
 }
@@ -155,6 +164,11 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		{
 			camera.setSchene(schene::scheneLookingDownAtBoard);
 		}
+
+		if (input.buttons[platform::Button::NR3].held)
+		{
+			camera.setSchene(schene::scheneLookingAtCards);
+		}
 	};
 
 
@@ -169,6 +183,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		tableTransform.pos -= table.aabb.getSize() / 2.f * worldScale;
 		tableTransform.pos.y -= table.aabb.getSize().y/2.f * worldScale + 0.0001;
 		tableTransform.scale *= worldScale;
+		tableTransform.pos.z += 0.18;
 		table.render(shader, camera.c, tableTransform);
 
 	}
@@ -189,27 +204,32 @@ bool gameLogic(float deltaTime, platform::Input &input)
 
 	bool intersectCard = 0;
 
-	{
-		Transform cardT;
-		cardT.pos.y = 0.01;
-		cardT.rotation.x = glm::radians(-90.f);
+	//{
+	//	Transform cardT;
+	//	cardT.pos.y = 0.01;
+	//	cardT.rotation.x = glm::radians(-90.f);
+	//
+	//
+	//	Unit unit = getUnit(Unit::snowMan);
+	//
+	//	cardAssets.renderUnit(shader, camera.c, cardT,
+	//		unitTextures, renderText, unit, {w, h});
+	//
+	//	if (intersectAABBCard(
+	//		platform::getRelMousePosition(),
+	//		cardAssets.cardModel.aabb, cardT.getModelMatrix(),
+	//		camera.c.getViewProjectionMatrix(), w, h
+	//		))
+	//	{
+	//		intersectCard = true;
+	//	}
+	//
+	//}
 
+	gameBoard.update(deltaTime);
 
-		Unit unit = getUnit(Unit::snowMan);
-
-		cardAssets.renderUnit(shader, camera.c, cardT,
-			unitTextures, renderText, unit, {w, h});
-
-		if (intersectAABBCard(
-			platform::getRelMousePosition(),
-			cardAssets.cardModel.aabb, cardT.getModelMatrix(),
-			camera.c.getViewProjectionMatrix(), w, h
-			))
-		{
-			intersectCard = true;
-		}
-
-	}
+	gameBoard.render(shader, camera.c, unitTextures, cardAssets, renderText,
+		{w, h});
 
 	renderer2D.flush();
 

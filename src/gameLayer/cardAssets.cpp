@@ -71,6 +71,8 @@ void CardAssets::renderUnit(MainShader &mainShader,
 	RenderText &renderText, Unit &unit, glm::vec2 windowMetrics)
 {
 
+	if (unit.name == "" && unit.texture == "") { return; }
+
 	renderCardAndBackBasics(mainShader, camera, transform);
 
 	cardModel.render(mainShader, camera, transform,

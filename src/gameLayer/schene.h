@@ -11,9 +11,9 @@ namespace schene
 	{
 		Camera c = {};
 
-		c.pos = {0,0.326, 0.630};
+		c.pos = {0,0.426, 0.630};
 		c.yaw = -90;
-		c.pitch = -39;
+		c.pitch = -37;
 
 		return c;
 	}
@@ -23,9 +23,28 @@ namespace schene
 	{
 		Camera c = {};
 
-		c.pos = {0,0.453, 0.358};
+		//c.pos = {0,0.453, 0.358};
+		//c.yaw = -90;
+		//c.pitch = -69.7;
+		
+		c.pos = {0,0.35, 0.35};
 		c.yaw = -90;
-		c.pitch = -69.7;
+		c.pitch = -85.7;
+
+		return c;
+	}
+
+	inline Camera lookingAtCards()
+	{
+		Camera c = {};
+
+		//c.pos = {0,0.453, 0.358};
+		//c.yaw = -90;
+		//c.pitch = -69.7;
+
+		c.pos = {0,0.38, 0.55};
+		c.yaw = -90;
+		c.pitch = -53.7;
 
 		return c;
 	}
@@ -34,6 +53,7 @@ namespace schene
 	{
 		scheneDefaultTablePos,
 		scheneLookingDownAtBoard,
+		scheneLookingAtCards,
 
 	};
 
@@ -46,6 +66,9 @@ namespace schene
 
 		case scheneLookingDownAtBoard:
 			return lookingDownAtBoard();
+
+		case scheneLookingAtCards:
+			return lookingAtCards();
 
 		default:
 			permaAssertCommentDevelopement(0, "forgot to add here camera schene");
@@ -77,7 +100,7 @@ struct CameraScheneLogic
 		if (!freeCameraMovement)
 		{
 			
-			c = moveCameraTowards(c, schene::getSchene(currentSchene), deltaTime * 6);
+			c = moveCameraTowards(c, schene::getSchene(currentSchene), deltaTime * 8);
 
 
 		}

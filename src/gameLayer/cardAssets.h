@@ -7,6 +7,7 @@
 struct RenderText;
 struct Unit;
 
+//todo refactor move into card assets v
 struct UnitTextures
 {
 

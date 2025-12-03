@@ -1,0 +1,60 @@
+#pragma once
+#include "units.h"
+#include <model.h>
+#include <camera.h>
+
+
+struct UnitWithTransform
+{
+
+	Transform transform;
+	Transform target;
+	Unit unit;
+
+	bool isEmpty() { return unit.name == ""; }
+
+	void update(float deltaTime);
+
+};
+
+struct MainShader;
+struct UnitTextures;
+struct RenderText;
+struct CardAssets;
+
+
+struct GameBoard
+{
+
+	constexpr static int MAX_UNITS_CARDS = 8;
+
+	int playerCardsCount = 0;
+	int enemyCardsCount = 0;
+	UnitWithTransform playerSide[MAX_UNITS_CARDS] = {};
+	UnitWithTransform enemySide[MAX_UNITS_CARDS] = {};
+
+	void update(float deltaTime);
+
+	void render(MainShader &shader,
+		Camera &camera, UnitTextures &unitTextures, 
+		CardAssets &cardAssets,
+		RenderText &renderText, glm::vec2 screenMetrics );
+
+	bool addUnitToPlayer(Unit unit);
+	bool addUnitToEnemy(Unit unit);
+
+	Transform getPlayerSideTransform(int slotIndex);
+	Transform getPlayerSideStartTransform(int slotIndex);
+	Transform getEnemySideTransform(int slotIndex);
+	Transform getEnemySideStartTransform(int slotIndex);
+};
+
+struct GameHand
+{
+
+	//UnitWithTransform playerSide[MAX_UNITS_CARDS] = {};
+
+
+
+
+};

@@ -6,6 +6,10 @@ Camera moveCameraTowards(Camera from, Camera to, float speed)
 	Camera newCamera = from;
 
 	float moveSpeed = 1;
+	if (glm::distance(from.pos, to.pos) >= speed * moveSpeed * 20)
+	{
+		newCamera.pos += (to.pos - from.pos) * speed * moveSpeed * 2.f;
+	}else
 	if (glm::distance(from.pos, to.pos) <= speed * moveSpeed * 0.02)
 	{
 		newCamera.pos = to.pos;
