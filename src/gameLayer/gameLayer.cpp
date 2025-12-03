@@ -24,6 +24,7 @@
 #include <gameRules/units.h>
 #include <intersections.h>
 #include <gameRules/gameBoard.h>
+#include <skyBoxRenderer.h>
 
 
 #define USE_GPU_ENGINE 0
@@ -47,6 +48,8 @@ RenderText renderText;
 UnitTextures unitTextures;
 gl2d::Renderer2D renderer2D;
 GameBoard gameBoard;
+SkyBoxLoaderAndDrawer skyBoxDrawer;
+SkyBox mainSkyBox;
 
 bool initGame()
 {
@@ -67,6 +70,9 @@ bool initGame()
 	renderText.init();
 
 	renderer2D.create();
+
+	skyBoxDrawer.createGpuData();
+	skyBoxDrawer.loadHDRtexture(RESOURCES_PATH "Newport_Loft_Ref.hdr", mainSkyBox, 0);
 
 	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
 	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
@@ -99,9 +105,18 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	renderer2D.updateWindowMetrics(w, h);
 
 #pragma endregion
+	
+	{
+		auto view = camera.c.getViewMatrix();
+		auto proj = camera.c.getProjectionMatrix();
 
-	//you can also do platform::isButtonHeld(platform::Button::Left)
+		view[3][0] = 0;
+		view[3][1] = 0.1;
+		view[3][2] = 0;
 
+		skyBoxDrawer.drawSkyBox(proj * view, mainSkyBox);
+
+	}
 
 
 	if (camera.freeCameraMovement)
