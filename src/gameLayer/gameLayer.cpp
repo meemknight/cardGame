@@ -20,6 +20,8 @@
 #include <gyzmos.h>
 #include <schene.h>
 #include <cardAssets.h>
+#include <renderTextToTexture.h>
+
 
 #define USE_GPU_ENGINE 0
 extern "C"
@@ -35,9 +37,10 @@ CameraScheneLogic camera;
 MainShader shader;
 Gyzmos gyzmos;
 Model table;
-float cameraSpeed = 3;
+float cameraSpeed = 1;
 
 CardAssets cardAssets;
+RenderText renderText;
 
 bool initGame()
 {
@@ -55,6 +58,8 @@ bool initGame()
 
 	cardAssets.loadAll();
 
+	renderText.init();
+
 	return true;
 }
 
@@ -68,11 +73,11 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	h = platform::getFrameBufferSizeY(); //window h
 
 	glViewport(0, 0, w, h);
+	glClearColor(0.2, 0.2, 0.25, 1);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_CULL_FACE);
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
-	glClearColor(0.2, 0.2, 0.25, 1);
 
 	camera.c.aspectRatio = (float)w / h;
 
@@ -158,8 +163,6 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		tableTransform.scale *= worldScale;
 		table.render(shader, camera.c, tableTransform);
 
-
-
 	}
 #pragma endregion
 
@@ -174,15 +177,27 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	//
 	//		}
 	
-	
-	Transform cardT;
-	cardT.pos.y = 0.01;
-	cardT.rotation.x = glm::radians(-90.f);
+	{
+		Transform cardT;
+		cardT.pos.y = 0.01;
+		cardT.rotation.x = glm::radians(-90.f);
 
-	cardAssets.renderCardAndBackBasics(shader, camera.c, cardT);
+		cardAssets.renderCardAndBackBasics(shader, camera.c, cardT);
 
-	cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, cardAssets.akaciaFighter);
+		cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, cardAssets.akaciaFighter);
 		
+		renderText.start();
+		renderText.renderTitle("Akacia");
+		renderText.renderLife(3);
+		renderText.renderAttack(2);
+		renderText.renderCost(2);
+		renderText.end({w, h});
+
+		cardAssets.cardModel.render(shader, camera.c, cardT, {1,1,1}, renderText.frameBuffer.texture);
+
+
+
+	}
 
 	ImGui::PushMakeWindowNotTransparent();
 	ImGui::Begin("Test Imgui");
