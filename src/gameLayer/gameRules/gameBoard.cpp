@@ -34,6 +34,8 @@ void GameBoard::update(float deltaTime, Camera camera, bool looksAtGameBoard, AA
 		int index = 0;
 		for (auto &c : playerSide)
 		{
+			if (c.isEmpty()) { break; }
+
 			c.target = transform;
 
 			if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
@@ -72,6 +74,8 @@ void GameBoard::update(float deltaTime, Camera camera, bool looksAtGameBoard, AA
 		int index = 0;
 		for (auto &c : enemySide)
 		{
+			if (c.isEmpty()) { break; }
+
 			c.target = transform;
 
 			if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
