@@ -53,6 +53,8 @@ SkyBoxLoaderAndDrawer skyBoxDrawer;
 SkyBox mainSkyBox;
 GameHand gameHand;
 
+int cardInHandSelected = -1;
+
 bool initGame()
 {
 
@@ -76,12 +78,12 @@ bool initGame()
 	skyBoxDrawer.createGpuData();
 	skyBoxDrawer.loadHDRtexture(RESOURCES_PATH "Newport_Loft_Ref.hdr", mainSkyBox, 0);
 
-	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
-	gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
-	gameBoard.addUnitToPlayer(getUnit(Unit::smallPine));
+	//gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
+	//gameBoard.addUnitToPlayer(getUnit(Unit::snowMan));
+	//gameBoard.addUnitToPlayer(getUnit(Unit::smallPine));
 
-	gameBoard.addUnitToEnemy(getUnit(Unit::snowMan));
-	gameBoard.addUnitToEnemy(getUnit(Unit::smallPine));
+	//gameBoard.addUnitToEnemy(getUnit(Unit::snowMan));
+	//gameBoard.addUnitToEnemy(getUnit(Unit::smallPine));
 
 	gameHand.addUnit(getUnit(Unit::fireSlime));
 
@@ -199,6 +201,11 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		gameBoard.addUnitToPlayer(getUnit(Unit::fireSlime));
 	}
 
+	if (input.buttons[platform::Button::NR6].pressed)
+	{
+		gameBoard.addUnitToEnemy(getUnit(Unit::snowMan));
+	}
+
 	camera.setSchene(currentGameSchene);
 
 #pragma region environment
@@ -254,18 +261,79 @@ bool gameLogic(float deltaTime, platform::Input &input)
 	//
 	//}
 
-	gameBoard.update(deltaTime);
+#pragma region gameplay stuff
+
+	if (cardInHandSelected >= gameHand.heldCards.size())
+	{
+		cardInHandSelected = -1;
+	}
+
+
+	gameBoard.update(deltaTime, camera.c, camera.currentSchene == schene::scheneLookingDownAtBoard,
+		cardAssets.cardModel.aabb, {w, h}, renderer2D);
 
 	gameBoard.render(shader, camera.c, unitTextures, cardAssets, renderText,
 		{w, h});
 
-
 	gameHand.update(deltaTime, camera.c, camera.currentSchene == schene::scheneLookingAtCards, 
-		cardAssets.cardModel.aabb, {w, h}, renderer2D);
+		cardAssets.cardModel.aabb, {w, h}, renderer2D, cardInHandSelected);
 
 	gameHand.render(shader, camera.c, unitTextures, cardAssets, renderText, {w, h});
 
+	
+	if (camera.currentSchene == schene::scheneLookingAtCards)
+	{
 
+		if (cardInHandSelected == -1 && platform::isLMousePressed())
+		{
+			cardInHandSelected = gameHand.selectedCard;
+		}
+
+
+	}
+
+	if (cardInHandSelected != -1)
+	{
+
+		gameHand.heldCards[cardInHandSelected].target = gameHand.getCardHandPositionStart(camera.c);
+
+		if (camera.currentSchene == schene::scheneLookingAtCards)
+		{
+			if (!platform::isLMouseHeld())
+			{
+				cardInHandSelected = -1;
+			}
+		}
+		else if (camera.currentSchene == schene::scheneLookingDownAtBoard)
+		{
+			if (!platform::isLMouseHeld())
+			{
+				//place card down
+
+				if (gameBoard.canAddUnitToPlayer())
+				{
+					auto extractedUnit = gameHand.extractUnit(cardInHandSelected);
+
+					if (!extractedUnit.isEmpty())
+					{
+						gameBoard.addUnitWithTransformToPlayer(extractedUnit);
+					}
+				}
+				else
+				{
+					//cant add more units message
+				}
+
+				cardInHandSelected = -1;
+			}
+		}
+
+	}
+
+
+	
+
+#pragma endregion
 
 
 
@@ -281,7 +349,7 @@ bool gameLogic(float deltaTime, platform::Input &input)
 		if (currentGameSchene == schene::scheneLookingAtCards)
 		{
 
-			auto lookAtBoardBox = glui::Box().xDimensionPercentage(1.f).yTop().yDimensionPercentage(0.40)();
+			auto lookAtBoardBox = glui::Box().xDimensionPercentage(1.f).yTop().yDimensionPercentage(0.5)();
 			//renderer2D.renderRectangle(lookAtBoardBox, {1,0,0,0.2});
 
 			if (glui::aabb(lookAtBoardBox, mousePosition))

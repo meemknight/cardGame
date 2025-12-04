@@ -55,7 +55,8 @@ struct GameBoard
 		return counter;
 	}
 
-	void update(float deltaTime);
+	void update(float deltaTime, Camera camera, bool looksAtGameBoard, AABB cardAABB,
+		glm::vec2 screenMetrics, gl2d::Renderer2D &renderer);
 
 	void render(MainShader &shader,
 		Camera &camera, UnitTextures &unitTextures, 
@@ -64,6 +65,11 @@ struct GameBoard
 
 	bool addUnitToPlayer(Unit unit);
 	bool addUnitToEnemy(Unit unit);
+
+	bool addUnitWithTransformToPlayer(UnitWithTransform unit);
+
+	bool canAddUnitToPlayer();
+
 
 	Transform getPlayerSideTransform(int slotIndex);
 	Transform getPlayerSideStartTransform(int slotIndex);
@@ -80,7 +86,7 @@ struct GameHand
 	int selectedCard = -1;
 
 	void update(float deltatime, Camera camera, bool looksAtCards, AABB cardAABB,
-		glm::vec2 screenMetrics, gl2d::Renderer2D &renderer);
+		glm::vec2 screenMetrics, gl2d::Renderer2D &renderer, int hasOneCardSelected);
 
 	void addUnit(Unit unit);
 
@@ -89,6 +95,8 @@ struct GameHand
 		CardAssets &cardAssets,
 		RenderText &renderText, glm::vec2 screenMetrics);
 	
+	Transform getCardHandPositionStart(Camera camera);
 
+	UnitWithTransform extractUnit(int index);
 
 };

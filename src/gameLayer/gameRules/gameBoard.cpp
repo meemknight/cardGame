@@ -5,12 +5,16 @@
 #include <intersections.h>
 #include <gameLayer.h>
 
-void GameBoard::update(float deltaTime)
+void GameBoard::update(float deltaTime, Camera camera, bool looksAtGameBoard, AABB cardAABB,
+	glm::vec2 screenMetrics, gl2d::Renderer2D &renderer)
 {
 	
 	const float START_SIZE = 0.1;
 	const float MAX_SIZE = 0.85;
 	const float ADVANCE_SIZE = 0.085;
+
+	int highlightedCardPlayer = -1;
+	int highlightedCardEnemy = -1;
 
 	{
 		auto transform = getPlayerSideTransform(0);
@@ -27,16 +31,25 @@ void GameBoard::update(float deltaTime)
 			transform.pos.x -= (maxSize / 2);
 		}
 
+		int index = 0;
 		for (auto &c : playerSide)
 		{
 			c.target = transform;
-			c.update(deltaTime);
+
+			if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
+				transform.getModelMatrix(), camera.getViewProjectionMatrix(),
+				screenMetrics.x, screenMetrics.y))
+			{
+				highlightedCardPlayer = index;
+			}
 
 			if (counter > 1)
 			{
 				transform.pos.x += (maxSize / (counter - 1));
 				transform.pos.y += 0.001;
 			}
+
+			index++;
 		}
 	}
 
@@ -56,18 +69,65 @@ void GameBoard::update(float deltaTime)
 			transform.pos.x -= (maxSize / 2);
 		}
 
+		int index = 0;
 		for (auto &c : enemySide)
 		{
 			c.target = transform;
-			c.update(deltaTime);
+
+			if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
+				transform.getModelMatrix(), camera.getViewProjectionMatrix(),
+				screenMetrics.x, screenMetrics.y))
+			{
+				highlightedCardEnemy = index;
+			}
 
 			if (counter > 1)
 			{
 				transform.pos.x += (maxSize / (counter - 1));
 				transform.pos.y += 0.001;
 			}
+
+			index++;
 		}
 
+	}
+
+	if (!looksAtGameBoard)
+	{
+		highlightedCardPlayer = -1;
+		highlightedCardEnemy = -1;
+	}
+
+	if (highlightedCardPlayer >= getPlayerUnitsCount())
+	{
+		highlightedCardPlayer = -1;
+	}
+
+	if (highlightedCardEnemy >= getEnemyUnitsCount())
+	{
+		highlightedCardEnemy = -1;
+	}
+
+	if (highlightedCardEnemy != -1)
+	{
+		enemySide[highlightedCardEnemy].target.pos.y += 0.05;
+		enemySide[highlightedCardEnemy].target.pos.x *= 0.8;
+
+	}
+	if (highlightedCardPlayer != -1)
+	{
+		playerSide[highlightedCardPlayer].target.pos.y += 0.05;
+		playerSide[highlightedCardPlayer].target.pos.x *= 0.8;
+	}
+
+	for (auto &c : playerSide)
+	{
+		c.update(deltaTime);
+	}
+
+	for (auto &c : enemySide)
+	{
+		c.update(deltaTime);
 	}
 
 }
@@ -124,6 +184,25 @@ bool GameBoard::addUnitToEnemy(Unit unit)
 	return true;
 }
 
+bool GameBoard::addUnitWithTransformToPlayer(UnitWithTransform unit)
+{
+	if (playerCardsCount >= MAX_UNITS_CARDS)
+	{
+		return false;
+	}
+
+	playerSide[playerCardsCount] = unit;
+
+	playerCardsCount++;
+	return true;
+}
+
+bool GameBoard::canAddUnitToPlayer()
+{
+	if (playerCardsCount < MAX_UNITS_CARDS) { return true; }
+	return false;
+}
+
 Transform GameBoard::getPlayerSideTransform(int slotIndex)
 {
 	Transform t;
@@ -171,7 +250,7 @@ void UnitWithTransform::update(float deltaTime)
 }
 
 void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB cardAABB,
-	glm::vec2 screenMetrics, gl2d::Renderer2D &renderer)
+	glm::vec2 screenMetrics, gl2d::Renderer2D &renderer, int hasOneCardSelected)
 {
 
 	auto cameraPos = schene::lookingAtCards();
@@ -185,12 +264,17 @@ void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB ca
 	startPos += vectorForward * 0.16f;
 	startPos -= vectorUp * 0.16f;
 
-	if (looksAtCards)
-		{ startPos += vectorUp * 0.04f; } else { startPos -= vectorUp * 0.04f; }
 
 	Transform cardTransform;
 	cardTransform.pos = startPos;
 	cardTransform.rotation.x = glm::radians(-76.f);
+
+	if (looksAtCards)
+	{
+		startPos += vectorUp * 0.04f;
+	}
+	else { startPos -= vectorUp * 0.04f; }
+
 
 	float maxSize = 0.0;
 
@@ -207,7 +291,10 @@ void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB ca
 	int index = 0;
 	for (auto &c : heldCards)
 	{
-		c.target = cardTransform;
+		if (index != hasOneCardSelected)
+		{
+			c.target = cardTransform;
+		}
 
 		if (intersectAABBCard(platform::getRelMousePosition(), cardAABB,
 			cardTransform.getModelMatrix(), camera.getViewProjectionMatrix(),
@@ -224,6 +311,11 @@ void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB ca
 		index++;
 	}
 
+	if (hasOneCardSelected != -1)
+	{
+		selectedCard = hasOneCardSelected;
+	}
+
 	if (selectedCard >= heldCards.size() || !looksAtCards)
 	{
 		selectedCard = -1;
@@ -231,8 +323,8 @@ void GameHand::update(float deltatime, Camera camera, bool looksAtCards, AABB ca
 
 	if (selectedCard != -1)
 	{
-		heldCards[selectedCard].target.pos -= vectorForward * 0.02f;
-		heldCards[selectedCard].target.pos += vectorUp * 0.08f;
+		heldCards[selectedCard].target.pos -= vectorForward * 0.01f;
+		heldCards[selectedCard].target.pos += vectorUp * 0.07f;
 
 		heldCards[selectedCard].update(deltatime);
 
@@ -248,9 +340,9 @@ void GameHand::addUnit(Unit unit)
 	UnitWithTransform newUnit;
 
 	newUnit.unit = unit;
-	newUnit.transform.pos.z = -1;
-	newUnit.transform.pos.x = 1;
-	newUnit.transform.pos.y = 1;
+	newUnit.transform.pos.z = -0.5;
+	newUnit.transform.pos.x = 0.4;
+	newUnit.transform.pos.y = 0.4;
 
 	heldCards.push_back(newUnit);
 }
@@ -266,4 +358,43 @@ void GameHand::render(MainShader &shader, Camera &camera,
 			unitTextures, renderText, c.unit, screenMetrics);
 	}
 
+}
+
+Transform GameHand::getCardHandPositionStart(Camera camera)
+{
+	auto cameraPos = camera;
+
+	glm::vec3 startPos = cameraPos.pos;
+
+	glm::vec3 vectorForward = cameraPos.getCameraFront();
+	glm::vec3 vectorRight = glm::normalize(glm::cross(vectorForward, glm::vec3(0, 1, 0)));
+	glm::vec3 vectorUp = glm::normalize(glm::cross(vectorRight, vectorForward));
+
+	startPos += vectorForward * 0.12f;
+	startPos -= vectorUp * 0.24f;
+
+	Transform cardTransform;
+	cardTransform.pos = startPos;
+	cardTransform.rotation.x = glm::radians(-76.f);
+
+	return cardTransform;
+}
+
+UnitWithTransform GameHand::extractUnit(int index)
+{
+	if (index < 0) { return {}; }
+	if (index >= heldCards.size()) { return {}; }
+
+	selectedCard = -1;
+
+	auto rez = heldCards[index];
+
+	for (int i = index; i < heldCards.size()-1; i++)
+	{
+		heldCards[i] = heldCards[i + 1];
+	}
+
+	heldCards.pop_back();
+
+	return rez;
 }
