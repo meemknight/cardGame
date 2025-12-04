@@ -161,7 +161,7 @@ void Model::loadFromFile(const char *file)
 
 
 void Model::render(MainShader &mainShader, Camera &camera, Transform &transform, glm::vec3 color
-	,gl2d::Texture customTexture)
+	,gl2d::Texture customTexture, int effect)
 {
 
 	glm::mat4 modelMatrix = transform.getModelMatrix();
@@ -181,6 +181,9 @@ void Model::render(MainShader &mainShader, Camera &camera, Transform &transform,
 		&modelMatrix[0][0]);
 
 	glUniform3f(mainShader.u_colorLocation, color.r, color.g, color.b);
+
+	glUniform1i(mainShader.u_effect, effect);
+	glUniform3f(mainShader.u_camPos, camera.pos.x, camera.pos.y, camera.pos.z);
 
 	for (auto &m : meshes) 
 	{

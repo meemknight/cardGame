@@ -15,7 +15,9 @@ void MainShader::load()
 	u_modelMatrixLocation = shader.getUniform("u_modelMatrix");
 	u_colorLocation = shader.getUniform("u_color");
 	u_hasTexture = shader.getUniform("u_hasTexture");
+	u_effect = shader.getUniform("u_effect");
+	u_camPos = shader.getUniform("u_camPos");
 
-
+	
 }
 

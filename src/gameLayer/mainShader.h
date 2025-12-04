@@ -14,6 +14,8 @@ struct MainShader
 	GLint u_modelTexture = -1;
 	GLint u_colorLocation = -1;
 	GLint u_hasTexture = -1;
+	GLint u_effect = -1;
+	GLint u_camPos = -1;
 	
 
 	void load();

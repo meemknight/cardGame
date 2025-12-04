@@ -47,7 +47,7 @@ struct Model
 
 	void render(MainShader &mainShader,
 		Camera &camera, Transform &transform, glm::vec3 color = {1,1,1},
-		gl2d::Texture customTexture = {});
+		gl2d::Texture customTexture = {}, int effect = 0);
 
 	AABB aabb = {};
 
